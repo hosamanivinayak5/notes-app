@@ -23,6 +23,8 @@ The local Vite server proxies `/api` requests to the backend configured by `BACK
 
 The frontend, API, and database bind addresses and ports are configured by `FRONTEND_BIND_ADDRESS`/`FRONTEND_PORT`, `BACKEND_BIND_ADDRESS`/`BACKEND_PORT`, and `DB_BIND_ADDRESS`/`DB_PORT` in `.env.app`. Keep the bind addresses on loopback unless you intend to expose the unauthenticated app to your network. Notes have **no authentication**: do not expose this app directly to the public internet. If remote access is needed, add authentication and put it behind a properly configured HTTPS reverse proxy first.
 
+For Render, set `API_BASE_URL=https://<api-domain>` on the frontend service and `FRONTEND_ORIGINS=https://<frontend-domain>` on the API service. Set `HOST=0.0.0.0`; both servers use Render's `PORT` environment variable when available.
+
 Note data persists in the `notes-data` Docker volume. Back it up regularly with your normal PostgreSQL backup process. The SQL initialization script runs only when PostgreSQL creates a new data directory.
 
 ## API

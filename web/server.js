@@ -6,10 +6,11 @@ import { fileURLToPath } from "node:url";
 
 const webRoot = resolve(fileURLToPath(new URL("./dist/", import.meta.url)));
 const indexFile = resolve(webRoot, "index.html");
-const port = Number(process.env.WEB_PORT);
+const port = Number(process.env.PORT || process.env.WEB_PORT);
 const host = process.env.HOST;
 const backendHost = process.env.BACKEND_PUBLIC_HOST;
 const backendPort = Number(process.env.BACKEND_PORT);
+const configuredApiBaseUrl = process.env.API_BASE_URL;
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -25,8 +26,21 @@ const contentTypes = {
 if (!Number.isInteger(port) || port < 1 || port > 65535 || !host) {
   throw new Error("HOST and a valid WEB_PORT must be set");
 }
-if (!backendHost || !Number.isInteger(backendPort) || backendPort < 1 || backendPort > 65535) {
-  throw new Error("BACKEND_PUBLIC_HOST and a valid BACKEND_PORT must be set");
+let apiBaseUrl = configuredApiBaseUrl || "";
+if (!apiBaseUrl && backendHost && Number.isInteger(backendPort) && backendPort > 0 && backendPort <= 65535) {
+  apiBaseUrl = `http://${backendHost}:${backendPort}`;
+}
+try {
+  const parsedApiBaseUrl = new URL(apiBaseUrl);
+  if ((parsedApiBaseUrl.protocol !== "http:" && parsedApiBaseUrl.protocol !== "https:")
+      || parsedApiBaseUrl.pathname !== "/" || parsedApiBaseUrl.search || parsedApiBaseUrl.hash) {
+    throw new Error("API_BASE_URL must be an HTTP(S) origin without a path");
+  }
+  apiBaseUrl = parsedApiBaseUrl.origin;
+} catch (error) {
+  throw new Error("Set API_BASE_URL to an HTTP(S) origin or provide BACKEND_PUBLIC_HOST and a valid BACKEND_PORT", {
+    cause: error
+  });
 }
 
 const server = createServer(async (req, res) => {
@@ -40,7 +54,7 @@ const server = createServer(async (req, res) => {
   }
   if (req.url === "/config.js") {
     const config = `window.__APP_CONFIG__ = ${JSON.stringify({
-      apiUrl: `http://${backendHost}:${backendPort}`
+      apiUrl: apiBaseUrl
     })};`;
     res.writeHead(200, {
       "Cache-Control": "no-store",

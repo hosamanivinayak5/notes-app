@@ -18,11 +18,19 @@ const pool = new Pool({
 });
 
 const app = express();
-const port = Number(process.env.BACKEND_PORT);
+const port = Number(process.env.PORT || process.env.BACKEND_PORT);
 const host = process.env.HOST;
 const frontendHost = process.env.FRONTEND_PUBLIC_HOST;
 const frontendPort = Number(process.env.FRONTEND_PORT);
-const allowedOrigins = new Set([`http://${frontendHost}:${frontendPort}`]);
+const localFrontendOrigin = frontendHost && Number.isInteger(frontendPort)
+  ? `http://${frontendHost}:${frontendPort}`
+  : "";
+const allowedOrigins = new Set(
+  (process.env.FRONTEND_ORIGINS || localFrontendOrigin)
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
 const noteSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(160),
   content: z.string().max(20000).default("")
@@ -35,8 +43,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535 || !host) {
 if (!Number.isInteger(databasePort) || databasePort < 1 || databasePort > 65535 || !databaseHost) {
   throw new Error("DB_HOST and a valid DB_PORT must be set");
 }
-if (!frontendHost || !Number.isInteger(frontendPort) || frontendPort < 1 || frontendPort > 65535) {
-  throw new Error("FRONTEND_PUBLIC_HOST and a valid FRONTEND_PORT must be set");
+if (allowedOrigins.size === 0) {
+  throw new Error("Set FRONTEND_ORIGINS or a valid FRONTEND_PUBLIC_HOST and FRONTEND_PORT");
 }
 
 app.disable("x-powered-by");
