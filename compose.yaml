@@ -27,17 +27,8 @@ services:
       dockerfile: Dockerfile
       target: runtime
     restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      BACKEND_PORT: ${BACKEND_PORT:?Set BACKEND_PORT in the env file}
-      HOST: ${CONTAINER_BIND_ADDRESS:?Set CONTAINER_BIND_ADDRESS in the env file}
-      DB_HOST: db
-      DB_PORT: ${DB_PORT:?Set DB_PORT in the env file}
-      PGDATABASE: ${POSTGRES_DB:-notes}
-      PGUSER: ${POSTGRES_USER:-notes}
-      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the env file}
-      FRONTEND_PUBLIC_HOST: ${FRONTEND_PUBLIC_HOST:?Set FRONTEND_PUBLIC_HOST in the env file}
-      FRONTEND_PORT: ${FRONTEND_PORT:?Set FRONTEND_PORT in the env file}
+    env_file:
+      - .env.app
     ports:
       - "${BACKEND_BIND_ADDRESS:?Set BACKEND_BIND_ADDRESS in the env file}:${BACKEND_PORT:?Set BACKEND_PORT in the env file}:${BACKEND_PORT:?Set BACKEND_PORT in the env file}"
     depends_on:
@@ -67,11 +58,8 @@ services:
       dockerfile: Dockerfile
       target: web
     restart: unless-stopped
-    environment:
-      WEB_PORT: ${WEB_PORT:?Set WEB_PORT in the env file}
-      HOST: ${CONTAINER_BIND_ADDRESS:?Set CONTAINER_BIND_ADDRESS in the env file}
-      BACKEND_PUBLIC_HOST: ${BACKEND_PUBLIC_HOST:?Set BACKEND_PUBLIC_HOST in the env file}
-      BACKEND_PORT: ${BACKEND_PORT:?Set BACKEND_PORT in the env file}
+    env_file:
+      - .env.app
     ports:
       - "${FRONTEND_BIND_ADDRESS:?Set FRONTEND_BIND_ADDRESS in the env file}:${FRONTEND_PORT:?Set FRONTEND_PORT in the env file}:${WEB_PORT:?Set WEB_PORT in the env file}"
     depends_on:
