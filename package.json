@@ -1,0 +1,13 @@
+{
+  "name": "notes-app",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev --workspace @notes/api\" \"npm run dev --workspace @notes/web\"",
+    "build": "npm run build --workspace @notes/web",
+    "start": "npm run start --workspace @notes/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

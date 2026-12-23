@@ -1,0 +1,85 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #242820;
+  background: #f5f4f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --muted: #898b82;
+  --line: #e9e8e1;
+  --green: #355d49;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+
+.app-shell { min-height: 100vh; padding: 0 5.5vw 5vw; }
+.topbar {
+  height: 83px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: #252a23; text-decoration: none; font-weight: 700; font-size: 19px; letter-spacing: -.6px; }
+.brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: #f5f4f0; background: var(--green); font-family: "Playfair Display", serif; font-size: 21px; }
+.topbar-caption { color: var(--muted); font-size: 12px; }
+.workspace { display: grid; grid-template-columns: minmax(260px, 310px) minmax(0, 1fr); min-height: min(720px, calc(100vh - 135px)); margin-top: 37px; border: 1px solid #e8e7df; border-radius: 13px; overflow: hidden; background: #fffefa; box-shadow: 0 12px 40px #33310b08; }
+.sidebar { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); background: #fbfaf6; }
+.sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 26px 23px 20px; }
+.eyebrow, .editor-toolbar { color: #92948a; font: 500 10px "DM Mono", monospace; letter-spacing: 1.25px; }
+.eyebrow { margin: 0 0 8px; }
+.sidebar-heading h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.5px; }
+.sidebar-heading h1 span { padding-left: 4px; color: #a7a89f; font: 400 12px "DM Mono", monospace; }
+.new-button { width: 31px; height: 31px; border: 1px solid #dedfd6; border-radius: 8px; color: var(--green); background: #fffefa; font-size: 22px; line-height: 1; }
+.new-button:hover { border-color: var(--green); }
+.search-box { display: flex; align-items: center; gap: 9px; margin: 0 17px 17px; padding: 9px 10px; border: 1px solid #e8e7df; border-radius: 7px; color: #999b92; background: #fffefa; }
+.search-box > span { font-size: 18px; transform: rotate(-20deg); }
+.search-box input { width: 100%; min-width: 0; outline: 0; border: 0; color: #34372f; background: transparent; font-size: 12px; }
+.search-box input::placeholder { color: #a3a49b; }
+.search-box kbd { flex-shrink: 0; color: #a9aaa2; font: 10px "DM Mono", monospace; }
+.note-list { flex: 1; overflow: auto; padding: 0 10px; }
+.note-row { display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 4px; padding: 13px 12px; border: 0; border-radius: 7px; text-align: left; color: inherit; background: transparent; }
+.note-row:hover { background: #f2f1e9; }
+.note-row.active { background: #eeefe7; }
+.note-row-title { max-width: 100%; overflow: hidden; color: #34372f; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.note-row-preview { display: -webkit-box; max-width: 100%; overflow: hidden; color: #92938b; font-size: 11px; line-height: 1.45; text-align: left; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.note-row-date { color: #a2a39b; font: 10px "DM Mono", monospace; }
+.list-message { padding: 20px 12px; color: #9a9b91; font-size: 12px; line-height: 1.6; }
+.sidebar-footer { display: flex; align-items: center; gap: 8px; padding: 16px 21px; border-top: 1px solid var(--line); color: #9a9b91; font-size: 10px; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #79a27c; }
+.editor { position: relative; display: flex; min-width: 0; flex-direction: column; padding: 25px clamp(24px, 6vw, 78px) 25px; overflow: hidden; }
+.editor-toolbar { display: flex; min-height: 30px; align-items: flex-start; justify-content: space-between; font-size: 9px; }
+.delete-button { border: 0; padding: 0; color: #a07c72; background: none; font-size: 11px; }
+.delete-button:hover { color: #8d4038; }
+.note-form { z-index: 1; display: flex; flex: 1; flex-direction: column; }
+.title-input { width: 100%; margin: 39px 0 18px; padding: 0; outline: 0; border: 0; color: #292d26; background: transparent; font: 500 clamp(30px, 4vw, 44px) "Playfair Display", serif; letter-spacing: -1.1px; }
+.title-input::placeholder { color: #c5c6bd; }
+.content-input { flex: 1; width: 100%; min-height: 280px; resize: none; padding: 0; outline: 0; border: 0; color: #55584f; background: transparent; font-size: 14px; line-height: 1.9; }
+.content-input::placeholder { color: #b7b8af; }
+.form-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid #efeee8; color: #a0a197; font: 10px "DM Mono", monospace; }
+.save-button { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 0; border-radius: 6px; color: white; background: var(--green); font-size: 11px; font-weight: 600; transition: background .15s ease; }
+.save-button:hover:not(:disabled) { background: #294b39; }
+.save-button:disabled { cursor: not-allowed; opacity: .55; }
+.save-button span { font-size: 14px; }
+.error-message { margin: 12px 0 0; color: #a33d32; font-size: 12px; }
+.editor-decoration { position: absolute; right: 7%; bottom: 17%; color: #f3f2eb; font-size: 92px; }
+
+@media (max-width: 700px) {
+  .app-shell { padding: 0 16px 24px; }
+  .topbar { height: 66px; }
+  .topbar-caption { font-size: 10px; }
+  .workspace { grid-template-columns: 1fr; min-height: calc(100vh - 105px); margin-top: 20px; }
+  .sidebar { max-height: 245px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar-heading { padding: 17px 18px 13px; }
+  .search-box { margin: 0 13px 10px; }
+  .note-list { display: flex; gap: 5px; padding: 0 12px 10px; }
+  .note-row { width: 160px; min-width: 160px; margin: 0; padding: 10px; }
+  .sidebar-footer { display: none; }
+  .editor { min-height: 420px; padding: 20px 22px; }
+  .title-input { margin-top: 20px; font-size: 34px; }
+}
