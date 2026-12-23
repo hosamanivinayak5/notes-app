@@ -3,3 +3,4 @@ node_modules/
 web/dist/
 .env
 npm-debug.log*
+.env.app
