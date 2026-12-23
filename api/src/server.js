@@ -7,25 +7,56 @@ import { fileURLToPath } from "node:url";
 dotenv.config({ path: fileURLToPath(new URL("../../.env", import.meta.url)) });
 
 const { Pool } = pg;
+const databaseHost = process.env.DB_HOST;
+const databasePort = Number(process.env.DB_PORT);
 const pool = new Pool({
-  host: process.env.PGHOST || "localhost",
-  port: Number(process.env.PGPORT || 5432),
+  host: databaseHost,
+  port: databasePort,
   database: process.env.PGDATABASE || "notes",
   user: process.env.PGUSER || "notes",
   password: process.env.PGPASSWORD
 });
 
 const app = express();
-const port = Number(process.env.PORT || 8080);
-const host = process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
+const port = Number(process.env.BACKEND_PORT);
+const host = process.env.HOST;
+const frontendHost = process.env.FRONTEND_PUBLIC_HOST;
+const frontendPort = Number(process.env.FRONTEND_PORT);
+const allowedOrigins = new Set([`http://${frontendHost}:${frontendPort}`]);
 const noteSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(160),
   content: z.string().max(20000).default("")
 }).strict();
 const idSchema = z.string().uuid();
 
+if (!Number.isInteger(port) || port < 1 || port > 65535 || !host) {
+  throw new Error("HOST and a valid BACKEND_PORT must be set");
+}
+if (!Number.isInteger(databasePort) || databasePort < 1 || databasePort > 65535 || !databaseHost) {
+  throw new Error("DB_HOST and a valid DB_PORT must be set");
+}
+if (!frontendHost || !Number.isInteger(frontendPort) || frontendPort < 1 || frontendPort > 65535) {
+  throw new Error("FRONTEND_PUBLIC_HOST and a valid FRONTEND_PORT must be set");
+}
+
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
+app.use((req, res, next) => {
+  const origin = req.get("Origin");
+  if (!origin) return next();
+  if (!allowedOrigins.has(origin)) {
+    return res.status(403).json({ error: "Origin not allowed" });
+  }
+
+  res.set("Access-Control-Allow-Origin", origin);
+  res.set("Vary", "Origin");
+  if (req.method === "OPTIONS") {
+    res.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Content-Type");
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 function asyncHandler(handler) {
   return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
@@ -100,13 +131,6 @@ app.delete("/api/notes/:id", parseNoteId, asyncHandler(async (req, res) => {
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
-
-if (process.env.NODE_ENV === "production") {
-  const indexFile = fileURLToPath(new URL("../../web/dist/index.html", import.meta.url));
-  const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
-  app.use(express.static(webDist));
-  app.get("*", (_req, res) => res.sendFile(indexFile));
-}
 
 app.use((err, _req, res, _next) => {
   if (err instanceof SyntaxError && "body" in err) {

@@ -20,8 +20,14 @@ COPY web/package.json web/package.json
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/api api
-COPY --from=build /app/web/dist web/dist
 
 USER node
-EXPOSE 8080
 CMD ["npm", "run", "start", "--workspace", "@notes/api"]
+
+FROM node:22-alpine AS web
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /app/web/dist ./dist
+COPY --chown=node:node web/server.js ./server.js
+USER node
+CMD ["node", "server.js"]

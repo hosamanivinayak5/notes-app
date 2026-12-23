@@ -1,6 +1,6 @@
 # Noted
 
-A small full-stack notes app built with React, Express, and PostgreSQL. The production setup builds the frontend and API into one container and runs PostgreSQL with a persistent Docker volume.
+A small full-stack notes app built with React, Express, and PostgreSQL. The frontend, API, and database run as separate services. The frontend is served by a small Node.js static-file server and calls the API directly.
 
 ## Run locally
 
@@ -10,18 +10,18 @@ Requirements: Node.js 20+, npm, and Docker Compose. The container runs on Node.j
 2. Install dependencies: `npm install`
 3. Start PostgreSQL: `docker compose up -d db`
 4. Start the API and frontend: `npm run dev`
-5. Open <http://localhost:5173>.
+5. Open the frontend at `http://${FRONTEND_PUBLIC_HOST}:${FRONTEND_PORT}` using the values in `.env`.
 
-The local Vite server proxies `/api` requests to the API on port 8080. The database is exposed only on localhost.
+The local Vite server proxies `/api` requests to the backend configured by `BACKEND_PUBLIC_HOST` and `BACKEND_PORT`. The database bind address and port are configured by `DB_BIND_ADDRESS` and `DB_PORT`.
 
 ## Run the production setup
 
-1. Copy `.env.example` to `.env` and replace the example database password with a strong random value.
-2. Start the app and database: `docker compose up --build -d`
-3. Open <http://localhost:8080>.
-4. Check status with `docker compose ps` and logs with `docker compose logs -f app`.
+1. Set the database password in `.env.app` (or copy `.env.example` to `.env.app` and replace the example password).
+2. Start the frontend, API, and database: `docker compose --env-file .env.app up --build -d`
+3. Open the frontend at `http://${FRONTEND_PUBLIC_HOST}:${FRONTEND_PORT}`. The API is separately available at `http://${BACKEND_PUBLIC_HOST}:${BACKEND_PORT}/api/health`.
+4. Check status with `docker compose --env-file .env.app ps` and logs with `docker compose --env-file .env.app logs -f web api`.
 
-The app and database ports bind to `127.0.0.1`, not all network interfaces. Change `APP_PORT` or `DB_PORT` in `.env` to select local ports. Notes have **no authentication**: do not expose this app directly to a network or the public internet. If remote access is needed, add authentication and put it behind a properly configured HTTPS reverse proxy first.
+The frontend, API, and database bind addresses and ports are configured by `FRONTEND_BIND_ADDRESS`/`FRONTEND_PORT`, `BACKEND_BIND_ADDRESS`/`BACKEND_PORT`, and `DB_BIND_ADDRESS`/`DB_PORT` in `.env.app`. Keep the bind addresses on loopback unless you intend to expose the unauthenticated app to your network. Notes have **no authentication**: do not expose this app directly to the public internet. If remote access is needed, add authentication and put it behind a properly configured HTTPS reverse proxy first.
 
 Note data persists in the `notes-data` Docker volume. Back it up regularly with your normal PostgreSQL backup process. The SQL initialization script runs only when PostgreSQL creates a new data directory.
 

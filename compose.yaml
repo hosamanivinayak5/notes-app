@@ -5,35 +5,41 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-notes}
       POSTGRES_USER: ${POSTGRES_USER:-notes}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the env file}
+      DB_PORT: ${DB_PORT:?Set DB_PORT in the env file}
+    command: ["postgres", "-p", "${DB_PORT:?Set DB_PORT in the env file}"]
     ports:
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
+      - "${DB_BIND_ADDRESS:?Set DB_BIND_ADDRESS in the env file}:${DB_PORT:?Set DB_PORT in the env file}:${DB_PORT:?Set DB_PORT in the env file}"
     volumes:
       - notes-data:/var/lib/postgresql/data
       - ./api/db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      test: ["CMD-SHELL", "pg_isready -p \"$${DB_PORT}\" -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 10
     security_opt:
       - no-new-privileges:true
 
-  app:
+  api:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runtime
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      PORT: 8080
-      PGHOST: db
-      PGPORT: 5432
+      BACKEND_PORT: ${BACKEND_PORT:?Set BACKEND_PORT in the env file}
+      HOST: ${CONTAINER_BIND_ADDRESS:?Set CONTAINER_BIND_ADDRESS in the env file}
+      DB_HOST: db
+      DB_PORT: ${DB_PORT:?Set DB_PORT in the env file}
       PGDATABASE: ${POSTGRES_DB:-notes}
       PGUSER: ${POSTGRES_USER:-notes}
-      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the env file}
+      FRONTEND_PUBLIC_HOST: ${FRONTEND_PUBLIC_HOST:?Set FRONTEND_PUBLIC_HOST in the env file}
+      FRONTEND_PORT: ${FRONTEND_PORT:?Set FRONTEND_PORT in the env file}
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:8080"
+      - "${BACKEND_BIND_ADDRESS:?Set BACKEND_BIND_ADDRESS in the env file}:${BACKEND_PORT:?Set BACKEND_PORT in the env file}:${BACKEND_PORT:?Set BACKEND_PORT in the env file}"
     depends_on:
       db:
         condition: service_healthy
@@ -42,7 +48,7 @@ services:
         - CMD
         - node
         - -e
-        - "fetch('http://127.0.0.1:8080/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        - "fetch('http://${CONTAINER_LOOPBACK_HOST:?Set CONTAINER_LOOPBACK_HOST in the env file}:${BACKEND_PORT}/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
       interval: 15s
       timeout: 5s
       retries: 3
@@ -50,6 +56,37 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    restart: unless-stopped
+    environment:
+      WEB_PORT: ${WEB_PORT:?Set WEB_PORT in the env file}
+      HOST: ${CONTAINER_BIND_ADDRESS:?Set CONTAINER_BIND_ADDRESS in the env file}
+      BACKEND_PUBLIC_HOST: ${BACKEND_PUBLIC_HOST:?Set BACKEND_PUBLIC_HOST in the env file}
+      BACKEND_PORT: ${BACKEND_PORT:?Set BACKEND_PORT in the env file}
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:?Set FRONTEND_BIND_ADDRESS in the env file}:${FRONTEND_PORT:?Set FRONTEND_PORT in the env file}:${WEB_PORT:?Set WEB_PORT in the env file}"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://${CONTAINER_LOOPBACK_HOST:?Set CONTAINER_LOOPBACK_HOST in the env file}:${WEB_PORT}/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    read_only: true
     security_opt:
       - no-new-privileges:true
     cap_drop:

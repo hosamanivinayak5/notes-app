@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 
+const apiBaseUrl = window.__APP_CONFIG__?.apiUrl || "";
+
 async function request(path, options = {}) {
-  const response = await fetch(path, {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
